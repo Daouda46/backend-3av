@@ -16,7 +16,7 @@ class CaisseController extends Controller
     /**
      * Display a listing of the resource.
      */
-  public function index() {
+   public function index() {
     $res = DB::select("
         SELECT
             c.id,
@@ -31,9 +31,6 @@ class CaisseController extends Controller
     return response()->json($res, 200);
 }
 
-    /**
-     * Store a newly created resource in storage.
-     */
 
      //Caisse d'ajout des données
     public function store(Request $request)

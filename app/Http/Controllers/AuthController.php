@@ -43,6 +43,11 @@ class AuthController extends Controller
          if (!$access_token = Auth::attempt($credentials)) {
                 return response()->json(['message' => 'Ces identifiants ne corespondent à aucun enregistrement'], 400);
             }
+         // Présence : heure de connexion (voir PresenceController)
+         DB::table('users')->where('id', $user->id)->update([
+             'last_login_at' => now(),
+             'last_seen_at' => now(),
+         ]);
         return $this->respondWithToken(
             ['access_token'=>$access_token, 'user'=>$user, 'status'=> 200]);
         //return $this->respondWithToken($token);
@@ -65,6 +70,10 @@ class AuthController extends Controller
      */
     public function logout()
     {
+        // Présence : heure de déconnexion (voir PresenceController)
+        if ($current = auth()->user()) {
+            DB::table('users')->where('id', $current->id)->update(['last_logout_at' => now()]);
+        }
         auth()->logout();
 
         return response()->json([
@@ -147,6 +156,7 @@ class AuthController extends Controller
                 'emploi_id' => $request->emploi_id,
                 'grade_id' => $request->grade_id,
                 'password' => Hash::make($pwd),
+                'first_connexion' => 0,
             ]);
 
              $token = Auth::login($user);
@@ -187,6 +197,9 @@ class AuthController extends Controller
             'email' => $request->email,
             'section' => $request->section,
             'role_id' => $request->role_id,
+            'first_connexion' => 0,
+            // 'first_connexion' => $request->first_connexion,
+            'localite_id' => $request->localite_id,
             'matricule' => $request->matricule,
             'service_id' => $request->service_id,
             'emploi_id' => $request->emploi_id,
@@ -291,7 +304,7 @@ class AuthController extends Controller
         LEFT JOIN fonctions f ON u.fonction_id = f.id
         LEFT JOIN emplois e ON u.emploi_id = e.id
         LEFT JOIN grades g ON u.grade_id = g.id
-        ORDER BY u.id DESC
+        ORDER BY u.nom ASC
     ");       
 
     return response()->json([
@@ -352,7 +365,7 @@ public function importMutualiste1(Request $request)
 {
     $pwd = 'password';
    
-    $roleId = 1;
+    $roleId = 3;
 
     try {
         $data = $request->all();
@@ -368,10 +381,11 @@ public function importMutualiste1(Request $request)
        
             // Créer l'utilisateur
             User::create([
-                'matricule' => $item['MATRICULE'] ?? 'MATRICULE-' . $index,
+                'matricule' => $item['MATRICULE'] ?? 'MATRICULE-'. $index,
+                'section' => $item['SECTION'] ?? 'SECTION-'. $index,
                 'nom' => $nom,
                 'prenom' => $prenom,
-              
+              'first_connexion' => 0,
                 'role_id' => $roleId,
                 'password' => Hash::make($pwd),
             ]);
@@ -389,6 +403,7 @@ public function importMutualiste(Request $request)
 {
     $pwd = 'password';
     $roleId = 3;
+    $first_connexion = 0;
 
     try {
         $data = $request->all();
@@ -438,12 +453,14 @@ public function importMutualiste(Request $request)
             User::create([
                 'matricule'    => $item['MATRICULE'] ?? 'MATRICULE-' . $index,
                 'telephone'    => $item['NUMERO'] ?? 'NUMERO-'. $index,
+                'section' => $item['SECTION'] ?? 'SECTION-'. $index,
                 'nom'          => $nom,
                 'prenom'       => $prenom,
                 'role_id'      => $roleId,
                 'fonction_id'  => $fonctionId,
                 'grade_id'  => $gradeId,
                 'emploi_id'  => $emploiId,
+                'first_connexion' => $first_connexion,
                 'password'     => Hash::make($pwd),
             ]);
         }

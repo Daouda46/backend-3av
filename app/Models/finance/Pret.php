@@ -10,7 +10,7 @@ class Pret extends Model
     use HasFactory;
      protected $table = "prets";
      protected $fillable = [
-        'montant', 'trimestre','trimestre_id','annee',
+        'montant', 'trimestre','trimestre','trimestre_id','annee','fichier',
         'user_id','montant_total',
         'mode_paiement','contact','encours'];
 }

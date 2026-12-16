@@ -36,7 +36,7 @@ public function store(Request $request)
 {
     $validator = Validator::make($request->all(), [
         'actualite_id' => 'required',
-        'fichier' => 'file|mimes:jpeg,png,jpg',
+        'fichier' => 'file|mimes:jpeg,png,jpg,pdf|max:5120',
     ]);
 
     if ($validator->fails()) {

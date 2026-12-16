@@ -17,7 +17,7 @@ class CotisationController extends Controller
      * Display a listing of the resource.
      */
 
-    public function index() {
+ public function index() {
     $res = DB::select("SELECT  
     c.id,
     CAST(c.cotisation AS UNSIGNED) AS cotisation,

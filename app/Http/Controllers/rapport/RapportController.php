@@ -85,5 +85,4 @@ ORDER BY u.nom ASC;
     return response()->json( $res, 200);
 }
 
-
 }

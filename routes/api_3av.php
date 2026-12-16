@@ -2,6 +2,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\parametrage\FonctionController;
+use App\Http\Controllers\parametrage\LocaliteController;
 use App\Http\Controllers\parametrage\AnneeBudgetaireController;
 use App\Http\Controllers\parametrage\RoleController;
 use App\Http\Controllers\parametrage\EmploiController;
@@ -19,8 +20,20 @@ use App\Http\Controllers\prestation\TypePrestationController;
 use App\Http\Controllers\prestation\DemandePrestationController;
 use App\Http\Controllers\finance\PretController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PresenceController;
+
+Route::get('/ping', function () {
+    return response()->json([
+        'success' => true,
+        'message' => 'API OK'
+    ]);
+});
 
 Route::post('logout', [AuthController::class, 'logout']);
+
+// Présence des utilisateurs (application mobile)
+Route::post('/presence/heartbeat', [PresenceController::class, 'heartbeat']);
+Route::get('/presence/users', [PresenceController::class, 'index']);
 Route::post('change-password', [AuthController::class, 'changePassword']);
 Route::get('/personnel_index', [AuthController::class, 'listePersonnel']);
 Route::post('importMutualiste', [AuthController::class, 'importMutualiste']);
@@ -100,6 +113,11 @@ Route::get('/fonction_index', [FonctionController::class, 'index']);
 Route::post('/fonction_store', [FonctionController::class, 'store']);
 Route::put('/fonction_update/{id}', [FonctionController::class, 'update']);
 Route::delete('/fonction_delete/{id}', [FonctionController::class, 'destroy']);
+
+Route::get('/localite_index', [LocaliteController::class, 'index']);
+Route::post('/localite_store', [LocaliteController::class, 'store']);
+Route::put('/localite_update/{id}', [LocaliteController::class, 'update']);
+Route::delete('/localite_delete/{id}', [LocaliteController::class, 'destroy']);
 
 /* Route pour les images*/
 Route::get('/imagerie_index', [ImagerieController::class, 'index']);

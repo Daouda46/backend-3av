@@ -30,6 +30,8 @@ class User extends Authenticatable implements JWTSubject
         'telephone',
         'section',
         'fonction_id',
+        'localite_id',
+        'first_connexion',
         'grade_id',
         'service_id',
         'emploi_id'

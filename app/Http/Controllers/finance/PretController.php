@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Mail;
 use App\Models\Remboursement;
 use Carbon\Carbon;
 use DB;
-use Illuminate\Support\Facades\Log;
 
 
 
@@ -27,8 +26,8 @@ class PretController extends Controller
     {         
         $user_role_id = Auth::user()->role_id;
         $user_id = Auth::user()->id;
-        if ($user_role_id == null) {
-            $res = DB::select(" SELECT  p.id, p.montant,p.trimestre,p.date_adherent,p.encours,
+        if ($user_role_id == 0) {
+            $res = DB::select("SELECT  p.id, p.montant,p.trimestre,p.date_adherent,p.encours,p.fichier,
                 p.mode_paiement,p.montant_total,p.statut,p.contact,p.date_president,p.payer,p.date_tresorie,
                 CONCAT(u.nom, ' ', u.prenom) AS nom_prenom,p.position,
                 u.nom, u.prenom, DATE_FORMAT(p.created_at, '%d-%m-%Y') AS date_emprunt
@@ -42,7 +41,7 @@ class PretController extends Controller
             ], 200);
         } 
         else{
-            $res = DB::select("SELECT  p.id, p.montant,p.trimestre,p.payer,p.date_tresorie,
+            $res = DB::select("SELECT  p.id, p.montant,p.trimestre,p.payer,p.date_tresorie,p.fichier,
                 p.mode_paiement,p.montant_total,p.statut,p.contact,p.date_adherent,p.position,
                 CONCAT(u.nom, ' ', u.prenom) AS nom_prenom,p.date_president,p.encours,
                 u.nom, u.prenom, DATE_FORMAT(p.created_at, '%d-%m-%Y') AS date_emprunt
@@ -155,19 +154,20 @@ ORDER BY p.id DESC;
      //fonction d'ajout des données
     public function store(Request $request)
     {
-        $user_id = auth()->id();
-       $annee = AnneeBudgetaire::where("encours", 1)->first();
-        $trimestre=Trimestre::where("encours",1)->first();
+          $annee = AnneeBudgetaire::where("encours", 1)->first();
+          $trimestre=Trimestre::where("encours",1)->first();
 
         $anneeEncours = $annee->annee; // récupère la valeur du champ "annee"
         $trimestreEncours = $trimestre->id; // récupère l id du trimestre
-    
+        
+        $user_id = auth()->id();
          $validator = Validator::make($request->all(), [
             'montant' => 'required',
             'trimestre' => 'required',
             'montant_total' => 'required',
             'mode_paiement' => 'required',
             'contact' => 'required',
+            'fichier' => 'file|mimes:jpeg,png,jpg,pdf|max:5120',
         ]);
 
         if ($validator->fails()) {
@@ -177,6 +177,22 @@ ORDER BY p.id DESC;
                 'errors' => $validator->errors()
             ], 401);
         } else {
+                $facture_file_path = null;
+                if ($request->hasFile('fichier')) {
+                    $file = $request->file('fichier');
+                    $originalName = preg_replace('/[^A-Za-z0-9\-]/', '_', pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
+                    $extension = $file->getClientOriginalExtension();
+                    $filename = time() . '_' . $originalName . '.' . $extension;
+            
+                    if ($file->move(public_path('pret'), $filename)) {
+                        $facture_file_path = 'pret/' . $filename;
+                    } else {
+                        return response()->json([
+                            'status' => false,
+                            'message' => 'Erreur lors du téléchargement du fichier'
+                        ], 500);
+                    }
+                }
              $pret = Pret::create([
                 'annee' => $anneeEncours,
                 'trimestre_id' => $trimestreEncours,
@@ -187,6 +203,7 @@ ORDER BY p.id DESC;
                 'encours' => 1,
                 'mode_paiement' => $request->mode_paiement,
                 'user_id' => $user_id,
+                'fichier' => $facture_file_path,
                 
                 'created_at' => date("d-m-Y H:i:s"),
                 'updated_at' => date("d-m-Y H:i:s"),
