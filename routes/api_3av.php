@@ -37,7 +37,7 @@ Route::get('/presence/users', [PresenceController::class, 'index']);
 Route::post('change-password', [AuthController::class, 'changePassword']);
 Route::get('/personnel_index', [AuthController::class, 'listePersonnel']);
 Route::post('importMutualiste', [AuthController::class, 'importMutualiste']);
-Route::post('/fonction_store', [AuthController::class, 'store']);
+Route::post('/fonction_store', [AuthController::class, 'store']); 
 Route::post('/update-photo', [AuthController::class, 'update_photo']);
 Route::put('/personnel_update/{id}', [AuthController::class, 'updateUser']);
 Route::delete('/personnel_delete/{id}', [AuthController::class, 'destroy']);
